@@ -108,9 +108,6 @@
     document.getElementById("scanHeading").textContent = multi
       ? "Scan materials"
       : "Scan a material";
-    document.getElementById("pageInstructions").textContent = multi
-      ? "Select a location and scan barcodes to add them automatically. Click Update locations when the batch is ready."
-      : "Select a location and scan a barcode. Confirm the update when prompted.";
     renderPending();
     if (noLocations) {
       setFeedback(

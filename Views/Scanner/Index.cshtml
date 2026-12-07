@@ -1,0 +1,130 @@
+@{
+    ViewBag.Title = "Change material location";
+}
+
+<div class="page-heading">
+    <h1>Change material location</h1>
+    <p id="pageInstructions">Select a location and scan a barcode. Confirm the update when prompted.</p>
+</div>
+
+<section class="scan-panel" aria-labelledby="scanHeading">
+    <div class="panel-heading">
+        <h2 id="scanHeading">Scan a material</h2>
+        <div class="form-check form-switch scan-mode">
+            <input id="multiScan"
+                type="checkbox"
+                class="form-check-input"
+                role="switch"
+                aria-controls="pendingPanel"
+                autocomplete="off" />
+
+            <label class="form-check-label" for="multiScan">
+                Multi-scan
+            </label>
+        </div>
+    </div>
+
+    <form id="scanForm" data-save-url="@Url.Action("SaveScan", "Scanner")" novalidate>
+        <div class="scan-fields">
+            <div class="field-group location-field">
+                <label for="ddlLocation">Location</label>
+                <select id="ddlLocation" name="location" class="form-select" aria-describedby="scanFeedback">
+                    <option value="">Select a location</option>
+                    @foreach (var item in ViewBag.Locations)
+                    {
+                        <option value="@item.Name">@item.Name</option>
+                    }
+                </select>
+            </div>
+
+            <div class="field-group barcode-field">
+                <label for="txtBarcode">Material barcode</label>
+                <div class="barcode-entry">
+                    <div class="barcode-input">
+                        <input type="text" id="txtBarcode" name="barcode" class="form-control" placeholder="Scan or enter a barcode" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="scanFeedback" />
+                        <button id="clearBarcodeButton" type="button" class="clear-barcode-button" aria-label="Clear barcode" title="Clear barcode" hidden>
+                            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+                                <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="scan-feedback-bar">
+            <p id="scanFeedback"
+            class="scan-feedback"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true">
+                Scan a barcode to open the update confirmation. For manual entry, press Enter when ready.
+            </p>
+            <div class="scan-options">
+                <span id="scannerStatus" class="scanner-status" data-state="idle" role="status" aria-live="polite" aria-atomic="true">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span id="scannerStatusText">Select a location</span>
+                </span>
+            </div>
+        </div>
+    </form>
+</section>
+
+<section id="pendingPanel" class="pending-panel" aria-labelledby="pendingHeading" hidden>
+    <div class="pending-heading">
+        <h2 id="pendingHeading">Pending barcodes <span id="pendingCount" class="scan-count">0</span></h2>
+    </div>
+    <div class="pending-content">
+        <table class="pending-table">
+            <caption class="visually-hidden">Pending barcodes and the location selected for each material.</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Barcode</th>
+                    <th scope="col">Location</th>
+                    <th scope="col" class="remove-column">Action</th>
+                </tr>
+            </thead>
+            <tbody id="pendingBarcodes"></tbody>
+            <tbody id="pendingEmpty">
+                <tr>
+                    <td colspan="3" class="empty-state">
+                        <svg width="36" height="36" viewBox="0 0 28 28" fill="none" aria-hidden="true" focusable="false">
+                            <path d="M3 8V4h4M21 4h4v4M25 20v4h-4M7 24H3v-4M8 9v10M12 9v10M15 9v10M20 9v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        </svg>
+                        <p class="empty-title">Ready for your first scan</p>
+                        <p>Choose a location above, then scan a barcode to add it automatically.</p>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="pending-actions">
+        <p>Each barcode uses the location shown in its row.</p>
+        <button id="saveButton" type="button" class="save-button" disabled>Update locations</button>
+    </div>
+</section>
+
+<dialog id="confirmUpdateDialog" class="confirmation-dialog" aria-labelledby="confirmUpdateHeading" aria-describedby="confirmUpdateMessage">
+    <form method="dialog">
+        <h2 id="confirmUpdateHeading">Confirm location update</h2>
+        <p id="confirmUpdateMessage"></p>
+        <div class="confirmation-actions">
+            <button type="submit" class="secondary-button" value="cancel" autofocus>Cancel</button>
+            <button id="confirmUpdateButton" type="button" class="save-button">Update location</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="updateResultDialog" class="confirmation-dialog" aria-labelledby="updateResultHeading" aria-describedby="updateResultMessage">
+    <form method="dialog">
+        <h2 id="updateResultHeading"></h2>
+        <p id="updateResultMessage"></p>
+        <p id="updateResultTimer" class="result-timer" hidden>Closes automatically in 1.5 seconds.</p>
+        <div id="updateResultActions" class="confirmation-actions">
+            <button type="submit" class="save-button" autofocus>Close</button>
+        </div>
+    </form>
+</dialog>
+
+@section scripts {
+    <script src="@Url.Content("~/Scripts/scanner.js")"></script>
+}

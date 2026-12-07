@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title - Material Change Location</title>
+    <link rel="icon" href="@Url.Content("~/favicon.ico")" />
+    @Styles.Render("~/Content/css")
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="app-header">
+        <div class="app-container">
+            <a class="app-brand" href="@Url.Action("Index", "Scanner")">
+                <svg class="brand-mark" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M3 8V4h4M21 4h4v4M25 20v4h-4M7 24H3v-4M8 9v10M12 9v10M15 9v10M20 9v10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                <span>Material Change Location</span>
+            </a>
+        </div>
+    </header>
+
+    <main id="main-content" class="app-container" tabindex="-1">
+        @RenderBody()
+    </main>
+
+    @Scripts.Render("~/bundles/jquery")
+    @RenderSection("scripts", required: false)
+</body>
+</html>

@@ -4,7 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewBag.Title - Material Change Location</title>
-    <link rel="icon" href="@Url.Content("~/favicon.ico")" />
+    <link rel="icon" href="@Url.Content("~/favicon.ico")" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="@Url.Content("~/Content/material-location-icon.svg")" type="image/svg+xml" />
     @Styles.Render("~/Content/css")
 </head>
 <body>
@@ -12,9 +13,7 @@
     <header class="app-header">
         <div class="app-container">
             <a class="app-brand" href="@Url.Action("Index", "Scanner")">
-                <svg class="brand-mark" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true" focusable="false">
-                    <path d="M3 8V4h4M21 4h4v4M25 20v4h-4M7 24H3v-4M8 9v10M12 9v10M15 9v10M20 9v10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                </svg>
+                <img class="brand-mark" src="@Url.Content("~/Content/material-location-icon.svg")" width="28" height="28" alt="" />
                 <span>Material Change Location</span>
             </a>
         </div>

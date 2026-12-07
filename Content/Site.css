@@ -30,13 +30,12 @@ button, input, select { font: inherit; }
 .app-header .app-container { display: flex; align-items: center; min-height: 72px; }
 .app-brand { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); font-size: 16px; font-weight: 650; text-decoration: none; }
 .app-brand:hover { color: var(--accent); }
-.brand-mark { flex-shrink: 0; color: var(--accent); }
+.brand-mark { flex-shrink: 0; }
 .skip-link { position: absolute; top: -80px; left: 16px; z-index: 10; padding: 12px 16px; background: var(--surface); }
 .skip-link:focus { top: 12px; }
 main { padding-block: 44px 56px; }
 .page-heading { margin-bottom: 28px; }
 h1 { margin: 0 0 8px; font-size: 28px; font-weight: 650; line-height: 1.25; letter-spacing: -0.025em; }
-.page-heading p { margin: 0; color: var(--muted); }
 h2 { margin: 0; font-size: 17px; font-weight: 650; line-height: 1.4; }
 
 .scan-panel { padding: 26px 28px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }

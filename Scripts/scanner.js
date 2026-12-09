@@ -7,9 +7,9 @@
   var clearButton = document.getElementById("clearBarcodeButton");
   var multiScan = document.getElementById("multiScan");
   var saveButton = document.getElementById("saveButton");
-  var feedback = document.getElementById("scanFeedback");
-  var status = document.getElementById("scannerStatus");
-  var statusText = document.getElementById("scannerStatusText");
+  var removeAllButton = document.getElementById("removeAllButton");
+  var removeAllDialog = document.getElementById("removeAllDialog");
+  var confirmRemoveAllButton = document.getElementById("confirmRemoveAllButton");
   var pendingList = document.getElementById("pendingBarcodes");
   var confirmation = document.getElementById("confirmUpdateDialog");
   var confirmButton = document.getElementById("confirmUpdateButton");
@@ -21,37 +21,17 @@
   var scanTimer;
   var resultTimer;
   var scanDelay = 350;
+  var resultFocus = barcode;
 
-  function setFeedback(message, tone) {
-    feedback.textContent = message;
-    feedback.setAttribute("data-tone", tone || "");
-  }
-
-  function updateScannerStatus() {
-    var hasBarcode = barcode.value.trim().length > 0;
-    var text = "Waiting for barcode";
-    if (saving) text = "Updating...";
-    else if (noLocations) text = "No locations available";
-    else if (!location.value) text = "Select a location";
-    else if (hasBarcode)
-      text = multiScan.checked ? "Adding barcode..." : "Ready to confirm";
-    status.setAttribute(
-      "data-state",
-      saving
-        ? "busy"
-        : !noLocations && location.value && hasBarcode
-          ? "ready"
-          : "idle",
-    );
-    if (statusText.textContent !== text) statusText.textContent = text;
+  function updateClearButton() {
     clearButton.hidden = barcode.value.length === 0;
     clearButton.disabled = saving || noLocations;
   }
 
-  function showResult(title, message, tone) {
+  function showResult(title, message, tone, focusTarget) {
     var success = tone === "success";
     clearTimeout(resultTimer);
-    setFeedback(message, tone);
+    resultFocus = focusTarget || barcode;
     document.getElementById("updateResultHeading").textContent = title;
     document.getElementById("updateResultMessage").textContent = message;
     document.getElementById("updateResultActions").hidden = success;
@@ -81,7 +61,6 @@
           if (saving) return;
           pending.splice(index, 1);
           renderPending();
-          setFeedback("Barcode removed from the pending list.");
           barcode.focus();
         });
       $("<tr>")
@@ -97,8 +76,9 @@
     location.disabled = saving || noLocations;
     multiScan.disabled = confirmButton.disabled = saving;
     saveButton.disabled = saving || noLocations || pending.length === 0;
+    removeAllButton.disabled = saving || pending.length === 0;
     saveButton.textContent = saving ? "Updating..." : "Update locations";
-    updateScannerStatus();
+    updateClearButton();
   }
 
   function updateMode() {
@@ -109,20 +89,7 @@
       ? "Scan materials"
       : "Scan a material";
     renderPending();
-    if (noLocations) {
-      setFeedback(
-        "No locations are available. Contact your administrator to add a location.",
-        "error",
-      );
-      return;
-    }
-    setFeedback(
-      multi
-        ? "Scanned barcodes are added automatically. Review the list before updating."
-        : pending.length
-          ? "Single-scan mode. Your pending barcodes are kept for when you enable Multi-scan again."
-          : "Scan a barcode to open the update confirmation. For manual entry, press Enter when ready.",
-    );
+    if (noLocations) return;
     barcode.focus();
   }
 
@@ -133,19 +100,17 @@
 
   function processBarcode() {
     clearTimeout(scanTimer);
-    if (saving || noLocations || confirmation.open || resultDialog.open)
+    if (saving || noLocations || confirmation.open || resultDialog.open || removeAllDialog.open)
       return false;
     if (!location.value) {
       location.setAttribute("aria-invalid", "true");
-      setFeedback("Select a location before scanning a barcode.", "error");
-      location.focus();
+      showResult("Location required", "Select a location before scanning a barcode.", "error", location);
       return false;
     }
     var value = barcode.value.trim();
     if (!value) {
       barcode.setAttribute("aria-invalid", "true");
-      setFeedback("Scan or enter a barcode first.", "error");
-      barcode.focus();
+      showResult("Barcode required", "Scan or enter a barcode first.", "error");
       return false;
     }
     var update = { Barcode: value, Location: location.value };
@@ -158,17 +123,13 @@
         return item.Barcode === value;
       })
     ) {
-      setFeedback("This barcode is already in the pending list.", "error");
-      barcode.select();
+      showResult("Duplicate barcode", "This barcode is already in the pending list.", "error");
       return false;
     }
     pending.push(update);
     barcode.value = "";
     barcode.removeAttribute("aria-invalid");
     renderPending();
-    setFeedback(
-      "Barcode added to the pending list. Scan another material or click Update locations.",
-    );
     barcode.focus();
     return true;
   }
@@ -176,7 +137,7 @@
   barcode.addEventListener("input", function (event) {
     clearTimeout(scanTimer);
     barcode.removeAttribute("aria-invalid");
-    updateScannerStatus();
+    updateClearButton();
     // Scanners without an Enter suffix finish after a short pause in input.
     if (barcode.value.trim() && !event.isComposing) {
       scanTimer = setTimeout(processBarcode, scanDelay);
@@ -195,8 +156,7 @@
     clearTimeout(scanTimer);
     barcode.value = "";
     barcode.removeAttribute("aria-invalid");
-    updateScannerStatus();
-    setFeedback("Barcode cleared. Scan or enter another barcode.");
+    updateClearButton();
     barcode.focus();
   });
 
@@ -204,11 +164,6 @@
     clearTimeout(scanTimer);
     location.removeAttribute("aria-invalid");
     renderPending();
-    setFeedback(
-      multiScan.checked
-        ? "New barcodes will use the selected location. Existing pending locations stay as shown."
-        : "Scan a barcode to open the update confirmation.",
-    );
     if (location.value) {
       barcode.focus();
       if (barcode.value.trim()) processBarcode();
@@ -217,13 +172,9 @@
 
   function requestUpdate(updates) {
     clearTimeout(scanTimer);
-    if (saving || noLocations || confirmation.open || resultDialog.open) return;
+    if (saving || noLocations || confirmation.open || resultDialog.open || removeAllDialog.open) return;
     if (!updates.length) {
-      setFeedback(
-        "Scan a barcode to add it to the pending list first.",
-        "error",
-      );
-      barcode.focus();
+      showResult("No pending barcodes", "Scan a barcode to add it to the pending list first.", "error");
       return;
     }
     updatesToConfirm = updates;
@@ -246,7 +197,6 @@
   function save(updates, multi) {
     saving = true;
     renderPending();
-    setFeedback("Updating material locations. Please wait.");
     $.ajax({
       url: form.getAttribute("data-save-url"),
       type: "POST",
@@ -292,6 +242,29 @@
     });
   }
 
+  removeAllButton.addEventListener("click", function () {
+    if (saving || !multiScan.checked || !pending.length || confirmation.open || resultDialog.open || removeAllDialog.open) return;
+    clearTimeout(scanTimer);
+    removeAllDialog.showModal();
+  });
+
+  confirmRemoveAllButton.addEventListener("click", function () {
+    if (saving) return;
+    clearTimeout(scanTimer);
+    pending = [];
+    barcode.value = "";
+    barcode.removeAttribute("aria-invalid");
+    renderPending();
+    removeAllDialog.close();
+  });
+
+  removeAllDialog.addEventListener("close", function () {
+    if (!noLocations) {
+      barcode.focus();
+      barcode.select();
+    }
+  });
+
   saveButton.addEventListener("click", function () {
     if (barcode.value.trim() && !processBarcode()) return;
     requestUpdate(pending.slice());
@@ -315,11 +288,19 @@
 
   resultDialog.addEventListener("close", function () {
     clearTimeout(resultTimer);
-    barcode.focus();
-    barcode.select();
+    if (!resultFocus.disabled) {
+      resultFocus.focus();
+      if (resultFocus === barcode) barcode.select();
+    } else if (!multiScan.disabled) {
+      multiScan.focus();
+    }
+    resultFocus = barcode;
   });
 
   multiScan.addEventListener("change", updateMode);
   multiScan.checked = false;
   updateMode();
+  if (noLocations) {
+    showResult("No locations available", "Contact your administrator to add a location.", "error", location);
+  }
 })();

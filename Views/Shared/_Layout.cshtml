@@ -16,14 +16,50 @@
                 <img class="brand-mark" src="@Url.Content("~/Content/material-location-icon.svg")" width="28" height="28" alt="" />
                 <span>Material Change Location</span>
             </a>
+            <button id="contactInfoButton" class="app-info-button" type="button" aria-label="Contact information" title="Contact information" aria-haspopup="dialog" aria-controls="contactInfoDialog">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 11v5" />
+                    <circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none" />
+                </svg>
+            </button>
         </div>
     </header>
+
+    <dialog id="contactInfoDialog" class="confirmation-dialog" aria-labelledby="contactInfoHeading">
+        <form method="dialog">
+            <h2 id="contactInfoHeading">Contact information</h2>
+            <dl class="contact-details">
+                <div>
+                    <dt>Local extension</dt>
+                    <dd>2648</dd>
+                </div>
+                <div>
+                    <dt>Contact person</dt>
+                    <dd>Juan Carlos Delacruz Garcia</dd>
+                </div>
+                <div>
+                    <dt>Employee number</dt>
+                    <dd>13999</dd>
+                </div>
+            </dl>
+            <div class="confirmation-actions">
+                <button type="submit" class="save-button" autofocus>Close</button>
+            </div>
+        </form>
+    </dialog>
 
     <main id="main-content" class="app-container" tabindex="-1">
         @RenderBody()
     </main>
 
     @Scripts.Render("~/bundles/jquery")
+    <script>
+        document.getElementById("contactInfoButton").addEventListener("click", function () {
+            var dialog = document.getElementById("contactInfoDialog");
+            if (!dialog.open) dialog.showModal();
+        });
+    </script>
     @RenderSection("scripts", required: false)
 </body>
 </html>

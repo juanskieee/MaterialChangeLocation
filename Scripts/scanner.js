@@ -14,6 +14,8 @@
   var confirmation = document.getElementById("confirmUpdateDialog");
   var confirmButton = document.getElementById("confirmUpdateButton");
   var resultDialog = document.getElementById("updateResultDialog");
+  var contactInfoButton = document.getElementById("contactInfoButton");
+  var contactInfoDialog = document.getElementById("contactInfoDialog");
   var pending = [];
   var updatesToConfirm = null;
   var saving = false;
@@ -74,7 +76,7 @@
     barcode.disabled = noLocations;
     barcode.readOnly = saving;
     location.disabled = saving || noLocations;
-    multiScan.disabled = confirmButton.disabled = saving;
+    multiScan.disabled = confirmButton.disabled = contactInfoButton.disabled = saving;
     saveButton.disabled = saving || noLocations || pending.length === 0;
     removeAllButton.disabled = saving || pending.length === 0;
     saveButton.textContent = saving ? "Updating..." : "Update locations";
@@ -93,6 +95,11 @@
     barcode.focus();
   }
 
+  contactInfoButton.addEventListener("click", function () {
+    // Pause a pending automatic scan while the contact dialog is open.
+    clearTimeout(scanTimer);
+  });
+
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     processBarcode();
@@ -100,7 +107,7 @@
 
   function processBarcode() {
     clearTimeout(scanTimer);
-    if (saving || noLocations || confirmation.open || resultDialog.open || removeAllDialog.open)
+    if (saving || noLocations || confirmation.open || resultDialog.open || removeAllDialog.open || contactInfoDialog.open)
       return false;
     if (!location.value) {
       location.setAttribute("aria-invalid", "true");
@@ -172,7 +179,7 @@
 
   function requestUpdate(updates) {
     clearTimeout(scanTimer);
-    if (saving || noLocations || confirmation.open || resultDialog.open || removeAllDialog.open) return;
+    if (saving || noLocations || confirmation.open || resultDialog.open || removeAllDialog.open || contactInfoDialog.open) return;
     if (!updates.length) {
       showResult("No pending barcodes", "Scan a barcode to add it to the pending list first.", "error");
       return;
@@ -243,7 +250,7 @@
   }
 
   removeAllButton.addEventListener("click", function () {
-    if (saving || !multiScan.checked || !pending.length || confirmation.open || resultDialog.open || removeAllDialog.open) return;
+    if (saving || !multiScan.checked || !pending.length || confirmation.open || resultDialog.open || removeAllDialog.open || contactInfoDialog.open) return;
     clearTimeout(scanTimer);
     removeAllDialog.showModal();
   });

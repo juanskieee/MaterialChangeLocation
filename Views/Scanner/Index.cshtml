@@ -27,7 +27,7 @@
         <div class="scan-fields">
             <div class="field-group location-field">
                 <label for="ddlLocation">Location</label>
-                <select id="ddlLocation" name="location" class="form-select" aria-describedby="scanFeedback">
+                <select id="ddlLocation" name="location" class="form-select">
                     <option value="">Select a location</option>
                     @foreach (var item in ViewBag.Locations)
                     {
@@ -40,7 +40,7 @@
                 <label for="txtBarcode">Material barcode</label>
                 <div class="barcode-entry">
                     <div class="barcode-input">
-                        <input type="text" id="txtBarcode" name="barcode" class="form-control" placeholder="Scan or enter a barcode" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="scanFeedback" />
+                        <input type="text" id="txtBarcode" name="barcode" class="form-control" placeholder="Scan or enter a barcode" autocomplete="off" autocapitalize="off" spellcheck="false" />
                         <button id="clearBarcodeButton" type="button" class="clear-barcode-button" aria-label="Clear barcode" title="Clear barcode" hidden>
                             <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
                                 <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
@@ -50,27 +50,13 @@
                 </div>
             </div>
         </div>
-        <div class="scan-feedback-bar">
-            <p id="scanFeedback"
-            class="scan-feedback"
-            role="status"
-            aria-live="polite"
-            aria-atomic="true">
-                Scan a barcode to open the update confirmation. For manual entry, press Enter when ready.
-            </p>
-            <div class="scan-options">
-                <span id="scannerStatus" class="scanner-status" data-state="idle" role="status" aria-live="polite" aria-atomic="true">
-                    <span class="status-dot" aria-hidden="true"></span>
-                    <span id="scannerStatusText">Select a location</span>
-                </span>
-            </div>
-        </div>
     </form>
 </section>
 
 <section id="pendingPanel" class="pending-panel" aria-labelledby="pendingHeading" hidden>
     <div class="pending-heading">
         <h2 id="pendingHeading">Pending barcodes <span id="pendingCount" class="scan-count">0</span></h2>
+        <button id="removeAllButton" type="button" class="secondary-button clear-all-button" disabled>Remove all</button>
     </div>
     <div class="pending-content">
         <table class="pending-table">
@@ -109,6 +95,17 @@
         <div class="confirmation-actions">
             <button type="submit" class="secondary-button" value="cancel" autofocus>Cancel</button>
             <button id="confirmUpdateButton" type="button" class="save-button">Update location</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="removeAllDialog" class="confirmation-dialog" aria-labelledby="removeAllHeading" aria-describedby="removeAllMessage">
+    <form method="dialog">
+        <h2 id="removeAllHeading">Remove all barcodes?</h2>
+        <p id="removeAllMessage">All pending barcodes will be cleared. Saved material locations will not change.</p>
+        <div class="confirmation-actions">
+            <button type="submit" class="secondary-button" value="cancel" autofocus>Cancel</button>
+            <button id="confirmRemoveAllButton" type="button" class="danger-button">Remove all</button>
         </div>
     </form>
 </dialog>
